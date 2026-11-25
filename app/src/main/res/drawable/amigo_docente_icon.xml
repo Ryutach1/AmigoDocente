@@ -1,0 +1,142 @@
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="80.6dp"
+    android:viewportWidth="1080"
+    android:viewportHeight="806">
+
+    <!-- Fondo azul marino -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M0,0 H1080 V806 H0 Z" />
+
+    <path
+        android:fillColor="#06285F"
+        android:pathData="
+            M90,0
+            H990
+            C1040,0 1080,40 1080,90
+            V716
+            C1080,766 1040,806 990,806
+            H90
+            C40,806 0,766 0,716
+            V90
+            C0,40 40,0 90,0 Z" />
+
+    <!-- Marco de la tabla -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFF9EF"
+        android:strokeWidth="18"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="
+            M650,276
+            H380
+            C350,276 337,296 337,326
+            V511
+            C337,546 359,559 390,559
+            H676
+            C708,559 720,541 720,510
+            V343" />
+
+    <!-- Primera fila: encabezado -->
+    <path android:fillColor="#3978D0"
+        android:pathData="M376,320 H454 Q465,320 465,331 V356 Q465,367 454,367 H376 Q365,367 365,356 V331 Q365,320 376,320 Z" />
+
+    <path android:fillColor="#FFF4E4"
+        android:pathData="M487,320 H566 Q577,320 577,331 V356 Q577,367 566,367 H487 Q476,367 476,356 V331 Q476,320 487,320 Z" />
+
+    <path android:fillColor="#FF8739"
+        android:pathData="M599,320 H678 Q689,320 689,331 V356 Q689,367 678,367 H599 Q588,367 588,356 V331 Q588,320 599,320 Z" />
+
+    <!-- Segunda fila -->
+    <path android:fillColor="#BFD5FA"
+        android:pathData="M376,377 H454 Q465,377 465,388 V413 Q465,424 454,424 H376 Q365,424 365,413 V388 Q365,377 376,377 Z" />
+
+    <path android:fillColor="#FFF5E9"
+        android:pathData="M487,377 H566 Q577,377 577,388 V413 Q577,424 566,424 H487 Q476,424 476,413 V388 Q476,377 487,377 Z" />
+
+    <path android:fillColor="#FFAA70"
+        android:pathData="M599,377 H678 Q689,377 689,388 V413 Q689,424 678,424 H599 Q588,424 588,413 V388 Q588,377 599,377 Z" />
+
+    <!-- Tercera fila -->
+    <path android:fillColor="#BFD5FA"
+        android:pathData="M376,434 H454 Q465,434 465,445 V470 Q465,481 454,481 H376 Q365,481 365,470 V445 Q365,434 376,434 Z" />
+
+    <path android:fillColor="#FFF5E9"
+        android:pathData="M487,434 H566 Q577,434 577,445 V470 Q577,481 566,481 H487 Q476,481 476,470 V445 Q476,434 487,434 Z" />
+
+    <path android:fillColor="#FFB783"
+        android:pathData="M599,434 H678 Q689,434 689,445 V470 Q689,481 678,481 H599 Q588,481 588,470 V445 Q588,434 599,434 Z" />
+
+    <!-- Cuarta fila -->
+    <path android:fillColor="#BFD5FA"
+        android:pathData="M376,491 H454 Q465,491 465,502 V527 Q465,540 454,540 H376 Q365,540 365,527 V502 Q365,491 376,491 Z" />
+
+    <path android:fillColor="#FFF5E9"
+        android:pathData="M487,491 H566 Q577,491 577,502 V527 Q577,540 566,540 H487 Q476,540 476,527 V502 Q476,491 487,491 Z" />
+
+    <path android:fillColor="#FFAD78"
+        android:pathData="M599,491 H678 Q689,491 689,502 V527 Q689,540 678,540 H599 Q588,540 588,527 V502 Q588,491 599,491 Z" />
+
+    <!-- Cinta vectorial ascendente -->
+    <path
+        android:fillColor="#F66B20"
+        android:pathData="
+            M327,438
+            C306,458 286,489 285,516
+            C283,550 308,568 348,569
+            C415,570 512,527 593,485
+            C680,440 745,388 780,319
+            L778,316
+            C740,367 676,413 592,452
+            C510,491 416,526 357,529
+            C319,531 301,514 305,482
+            C307,462 317,446 327,438 Z" />
+
+    <!-- Indicador de calificación -->
+    <path
+        android:fillColor="#F66B20"
+        android:pathData="
+            M729,180
+            A73,73 0 1,0 729,326
+            A73,73 0 1,0 729,180 Z" />
+
+    <!-- Número 7 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="
+            M687,221
+            H744
+            V230
+            L708,285
+            H693
+            L728,232
+            H687 Z" />
+
+    <!-- Punto decimal -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="
+            M727,280
+            A5,5 0 1,0 737,280
+            A5,5 0 1,0 727,280 Z" />
+
+    <!-- Número 0 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="
+            M764,220
+            C744,220 742,236 742,253
+            C742,273 748,286 765,286
+            C783,286 789,273 789,253
+            C789,234 782,220 764,220 Z
+            M765,231
+            C775,231 777,241 777,253
+            C777,266 775,275 765,275
+            C755,275 754,265 754,253
+            C754,241 755,231 765,231 Z"
+        android:fillType="evenOdd" />
+
+</vector>

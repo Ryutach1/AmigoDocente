@@ -23,6 +23,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -82,6 +83,9 @@ fun PantallaPrincipal(modifier: Modifier = Modifier, configViewModel: Configurac
     var mostrarMenuAjustes by remember { mutableStateOf(false) }
 
     var mostrarDialogoNivel by remember { mutableStateOf(false) } // <-- Nuevo
+
+    val context = LocalContext.current
+    var mostrarTutorial by remember { mutableStateOf(!ThemeManager.hasSeenTutorial(context)) }
 
     val cargando by configViewModel.isLoading.collectAsState() // <-- NUEVO
 
@@ -251,6 +255,15 @@ fun PantallaPrincipal(modifier: Modifier = Modifier, configViewModel: Configurac
             }
         )
     }
+    /*
+    if (mostrarTutorial) {
+        TutorialOverlay {
+            mostrarTutorial = false
+            ThemeManager.setTutorialViewed(context)
+        }
+    }
+
+    */
 
     //dialogo de edición de nivel
     if (nivelAEditar != null) {

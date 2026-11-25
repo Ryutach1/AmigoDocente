@@ -8,6 +8,19 @@ object ThemeManager {
 
     private const val KEY_FONT_SCALE = "font_scale"
 
+    // En ThemeManager.kt
+    private const val KEY_TUTORIAL_VIEWED = "tutorial_viewed"
+
+    fun hasSeenTutorial(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return prefs.getBoolean(KEY_TUTORIAL_VIEWED, false)
+    }
+
+    fun setTutorialViewed(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putBoolean(KEY_TUTORIAL_VIEWED, true).apply()
+    }
+
     fun getFontScale(context: Context): Float {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         return prefs.getFloat(KEY_FONT_SCALE, 1.0f) // 1.0f es el tamaño normal
