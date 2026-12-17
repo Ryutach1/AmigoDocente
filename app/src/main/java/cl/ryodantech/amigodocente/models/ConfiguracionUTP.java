@@ -2,8 +2,6 @@ package cl.ryodantech.amigodocente.models;
 
 public class ConfiguracionUTP {
 
-    public enum ModoRedondeo { NORMAL, HACIA_ARRIBA }
-
     private long id;
     private double notaMinima = 1.0;
     private double notaMaxima = 7.0;

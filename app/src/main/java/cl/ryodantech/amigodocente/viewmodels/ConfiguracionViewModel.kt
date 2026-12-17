@@ -3,6 +3,7 @@ package cl.ryodantech.amigodocente.viewmodels
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import cl.ryodantech.amigodocente.database.ConfiguracionEntity
 import cl.ryodantech.amigodocente.database.NivelEntity
 import cl.ryodantech.amigodocente.repositories.ConfiguracionRepository
 import kotlinx.coroutines.Dispatchers
@@ -14,6 +15,10 @@ import kotlinx.coroutines.withContext
 class ConfiguracionViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repo = ConfiguracionRepository(application)
+
+    private val _configuracion = MutableStateFlow<ConfiguracionEntity?>(null)
+    val configuracion: StateFlow<ConfiguracionEntity?> = _configuracion
+
 
     // StateFlow mantiene el estado de los niveles y notifica a la UI cuando cambian
     private val _niveles = MutableStateFlow<List<NivelEntity>>(emptyList())
@@ -55,6 +60,20 @@ class ConfiguracionViewModel(application: Application) : AndroidViewModel(applic
         viewModelScope.launch {
             withContext(Dispatchers.IO) { repo.eliminarNivel(nivel) }
             cargarNiveles()
+        }
+    }
+
+    fun cargarConfiguracion() {
+        viewModelScope.launch {
+            val config = withContext(Dispatchers.IO) { repo.obtenerConfiguracion() }
+            _configuracion.value = config
+        }
+    }
+
+    fun guardarConfiguracion(config: ConfiguracionEntity) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { repo.guardarConfiguracion(config) }
+            cargarConfiguracion() // Recarga para actualizar la UI
         }
     }
 }

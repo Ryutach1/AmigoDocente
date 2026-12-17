@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -30,6 +31,7 @@ import cl.ryodantech.amigodocente.repositories.ConfiguracionRepository
 @Composable
 fun PantallaAjustes(
     onDismiss: () -> Unit,
+    onReiniciarTutorial: () -> Unit, // <-- nuevo
     isDarkMode: Boolean,
     onToggleTheme: () -> Unit,
     fontScale: Float,
@@ -80,6 +82,17 @@ fun PantallaAjustes(
                             .padding(horizontal = 16.dp)
                             .verticalScroll(rememberScrollState())
                     ) {
+                        // SECCIÓN: DATOS ACADÉMICOS
+                        Text("Datos Académicos", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        ListItem(
+                            headlineContent = { Text("Configuración UTP") },
+                            supportingContent = { Text("Exigencia, nota mínima y escala") },
+                            modifier = Modifier.clickable { mostrarUTP = true },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                        )
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
+
                         // SECCIÓN: APARIENCIA
                         Text("Apariencia", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(8.dp))
@@ -136,19 +149,15 @@ fun PantallaAjustes(
                                 }
                             }
                         }
-
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
-
-                        // SECCIÓN: DATOS ACADÉMICOS
-                        Text("Datos Académicos", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(8.dp))
-
                         ListItem(
-                            headlineContent = { Text("Configuración UTP") },
-                            supportingContent = { Text("Exigencia, nota mínima y escala") },
-                            modifier = Modifier.clickable { mostrarUTP = true },
+                            headlineContent = { Text("Ver tutorial nuevamente") },
+                            supportingContent = { Text("Repite la guía inicial de la aplicación por si haz olvidado algo") },
+                            modifier = Modifier.clickable { onReiniciarTutorial() },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent)
                         )
+
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
                     }
                 }
             }
@@ -170,58 +179,99 @@ fun ContenidoUTP(
     var decimalesStr by remember { mutableStateOf(configActual.decimales.toString()) }
     var notaMinimaStr by remember { mutableStateOf(configActual.notaMinima.toString()) }
 
+    // --- LÓGICA DE VALIDACIÓN ---
+    val exigenciaDouble = exigenciaStr.toDoubleOrNull()
+    val notaMinimaDouble = notaMinimaStr.toDoubleOrNull()
+    val decimalesInt = decimalesStr.toIntOrNull()
+
+    // Reglas basadas en tu CalculadoraNotas y ConfiguracionUTP
+    val errorExigencia = exigenciaDouble == null || exigenciaDouble <= 0.0 || exigenciaDouble >= 100.0
+    val errorNotaMinima = notaMinimaDouble == null || notaMinimaDouble < 1.0 || notaMinimaDouble >= configActual.notaAprobacion
+    val errorDecimales = decimalesInt == null || (decimalesInt != 1 && decimalesInt != 2)
+
+    val hayErrores = errorExigencia || errorNotaMinima || errorDecimales
+
     Column(
         modifier = modifier
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
         Text(
-            text = "Estos parámetros son definidos por la dirección del colegio y afectan directamente el cálculo de todas las notas.",
+            text = "Estos parámetros son definidos por la dirección del colegio y afectan directamente el cálculo de todas las notas. " +
+                    "Recuerda estar en conocimiento de los valores correspondientes a tu establecimiento.",
             fontSize = 14.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 16.dp)
         )
 
-        OutlinedTextField(
+        // --- RECUADRO DE ADVERTENCIA "FANCY" ---
+        if (hayErrores) {
+            Surface(
+                color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
+                shape = RoundedCornerShape(12.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
+            ) {
+                Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = androidx.compose.material.icons.Icons.Default.Warning,
+                        contentDescription = "Advertencia",
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Corrige los valores marcados en rojo antes de guardar.",
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        fontSize = 12.sp
+                    )
+                }
+            }
+        }
+
+        // --- CAMPOS DE TEXTO ---
+        CampoConfiguracion(
             value = exigenciaStr,
             onValueChange = { exigenciaStr = it },
-            label = { Text("Exigencia (%)") },
-            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+            label = "Exigencia (%)",
+            isError = errorExigencia,
+            errorText = "Debe ser mayor a 0 y menor a 100"
         )
 
-        OutlinedTextField(
+        CampoConfiguracion(
             value = notaMinimaStr,
             onValueChange = { notaMinimaStr = it },
-            label = { Text("Nota Mínima (ej. 1.0 o 2.0)") },
-            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+            label = "Nota Mínima (ej. 1.0)",
+            isError = errorNotaMinima,
+            errorText = "Debe ser >= 1.0 y menor a ${configActual.notaAprobacion}"
         )
 
-        OutlinedTextField(
+        CampoConfiguracion(
             value = decimalesStr,
             onValueChange = { decimalesStr = it },
-            label = { Text("Decimales de nota (1 o 2)") },
-            modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
+            label = "Decimales de nota",
+            isError = errorDecimales,
+            errorText = "Solo se permite 1 o 2 decimales"
         )
+
+        Spacer(modifier = Modifier.height(16.dp))
 
         Button(
             onClick = {
-                val nuevaExigencia = (exigenciaStr.toDoubleOrNull() ?: 60.0) / 100.0
-                val nuevosDecimales = decimalesStr.toIntOrNull() ?: 1
-                val nuevaNotaMinima = notaMinimaStr.toDoubleOrNull() ?: 1.0
-
+                // Como el botón está deshabilitado si hay errores, aquí los datos son seguros
                 val configModificada = ConfiguracionEntity().apply {
                     this.id = configActual.id
-                    this.notaMinima = nuevaNotaMinima
+                    this.notaMinima = notaMinimaDouble!!
                     this.notaMaxima = configActual.notaMaxima
                     this.notaAprobacion = configActual.notaAprobacion
-                    this.exigencia = nuevaExigencia
-                    this.decimales = nuevosDecimales
+                    this.exigencia = exigenciaDouble!! / 100.0
+                    this.decimales = decimalesInt!!
                     this.modoRedondeo = configActual.modoRedondeo
                 }
 
                 configRepo.guardarConfiguracion(configModificada)
                 onGuardado()
             },
+            enabled = !hayErrores, // <-- BLOQUEA EL BOTÓN SI HAY ERRORES
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large
         ) {
@@ -279,6 +329,34 @@ fun ThemeToggleButton(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun CampoConfiguracion(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    isError: Boolean,
+    errorText: String,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            label = { Text(label) },
+            isError = isError,
+            modifier = Modifier.fillMaxWidth()
+        )
+        if (isError) {
+            Text(
+                text = errorText,
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+            )
         }
     }
 }

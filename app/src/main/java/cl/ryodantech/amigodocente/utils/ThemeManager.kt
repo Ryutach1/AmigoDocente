@@ -16,9 +16,9 @@ object ThemeManager {
         return prefs.getBoolean(KEY_TUTORIAL_VIEWED, false)
     }
 
-    fun setTutorialViewed(context: Context) {
+    fun setTutorialViewed(context: Context, visto: Boolean = true) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putBoolean(KEY_TUTORIAL_VIEWED, true).apply()
+        prefs.edit().putBoolean(KEY_TUTORIAL_VIEWED, visto).apply()
     }
 
     fun getFontScale(context: Context): Float {

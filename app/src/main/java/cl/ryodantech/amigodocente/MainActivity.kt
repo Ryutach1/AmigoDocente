@@ -29,6 +29,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.unit.toSize
 import cl.ryodantech.amigodocente.database.EvaluacionEntity
 import cl.ryodantech.amigodocente.database.NivelEntity
 import cl.ryodantech.amigodocente.ui.theme.AmigoDocenteTheme
@@ -48,12 +54,9 @@ class MainActivity : ComponentActivity() {
             var fontScale by remember { mutableStateOf(ThemeManager.getFontScale(this)) }
 
             AmigoDocenteTheme(darkTheme = isDarkMode, fontScale = fontScale) {
-                Scaffold(modifier = Modifier.fillMaxSize(),
-                    containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
-
                     // Le pasamos la variable y la función para cambiarla a la pantalla
                     PantallaPrincipal(
-                        modifier = Modifier.padding(innerPadding),
+                        modifier = Modifier.fillMaxSize(),
                         isDarkMode = isDarkMode,
                         onToggleTheme = {
                             isDarkMode = !isDarkMode
@@ -65,7 +68,6 @@ class MainActivity : ComponentActivity() {
                             ThemeManager.setFontScale(this, it)
                         }
                     )
-                }
             }
         }
     }
@@ -83,6 +85,13 @@ fun PantallaPrincipal(modifier: Modifier = Modifier, configViewModel: Configurac
     var mostrarMenuAjustes by remember { mutableStateOf(false) }
 
     var mostrarDialogoNivel by remember { mutableStateOf(false) } // <-- Nuevo
+
+    // === NUEVO: Variables para el tutorial con spotlight ===
+    var pasoActualTutorial by remember { mutableStateOf(0) }
+    var ajustesOffset by remember { mutableStateOf(Offset.Zero) }
+    var ajustesSize by remember { mutableStateOf(Size.Zero) }
+    var fabOffset by remember { mutableStateOf(Offset.Zero) }
+    var fabSize by remember { mutableStateOf(Size.Zero) }
 
     val context = LocalContext.current
     var mostrarTutorial by remember { mutableStateOf(!ThemeManager.hasSeenTutorial(context)) }
@@ -108,119 +117,188 @@ fun PantallaPrincipal(modifier: Modifier = Modifier, configViewModel: Configurac
         return // Detenemos la ejecución aquí para que no dibuje el resto
     }
 
-    if (nivelActual == null) {
-        // --- PANTALLA 1: LISTA DE NIVELES DEL PROFESOR ---
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(painterResource(R.drawable.instalaciones_by_magnific_in_flaticon_com),
-                                contentDescription = "IconoInicial")
-                            Text("Amigo Docente", fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
-                        }
-                    },
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (nivelActual == null) {
+            // --- PANTALLA 1: LISTA DE NIVELES DEL PROFESOR ---
+            Scaffold(
+                topBar = {
+                    TopAppBar(
+                        title = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    painterResource(R.drawable.instalaciones_by_magnific_in_flaticon_com),
+                                    contentDescription = "IconoInicial"
+                                )
+                                Text(
+                                    "Amigo Docente",
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 22.sp
+                                )
+                            }
+                        },
 
-                    //title = { Text("Mis Cursos", fontWeight = FontWeight.Bold) },
-                    actions = {
-                        IconButton(onClick = { mostrarMenuAjustes = true }) {
-                            Icon(Icons.Default.Settings, contentDescription = "Configuración")
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                )
-            },
-            floatingActionButton = {
-                // BOTÓN FLOTANTE PARA AGREGAR NIVELES
-                ExtendedFloatingActionButton(
-                    onClick = { mostrarDialogoNivel = true },
-                    icon = { Icon(Icons.Default.Add, contentDescription = "Agregar Nivel") },
-                    text = { Text("Añadir Curso") },
-                    shape = MaterialTheme.shapes.large, // <--- Botón más redondeado
-                    containerColor = MaterialTheme.colorScheme.secondary,
-                    contentColor = MaterialTheme.colorScheme.onSecondary
-                )
-            }
-        ) { padding ->
-            Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Hola, Profe 👋", fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
-                        Text("Elige un curso para crear y gestionar las notas.", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp) // Separación entre tarjetas
-                ) {
-                    items(listaNiveles) { nivel ->
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .combinedClickable(
-                                    onClick = {
-                                        nivelActual = nivel // Acción principal
-                                    },
-                                    onLongClick = {
-                                        nivelAEditar = nivel // Acción secundaria (Editar)
-                                    }
-                                ),
-                            shape = RoundedCornerShape(20.dp), // Bordes muy redondeados
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(16.dp).fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
+                        //title = { Text("Mis Cursos", fontWeight = FontWeight.Bold) },
+                        actions = {
+                            IconButton(
+                                onClick = { mostrarMenuAjustes = true },
+                                modifier = Modifier.onGloballyPositioned { coordinates ->
+                                    ajustesOffset = coordinates.positionInRoot()
+                                    ajustesSize = coordinates.size.toSize()
+                                }
                             ) {
-                                // Ícono con fondo de color
-                                Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(48.dp)
+                                Icon(Icons.Default.Settings, contentDescription = "Configuración")
+                            }
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    )
+                },
+                floatingActionButton = {
+                    // BOTÓN FLOTANTE PARA AGREGAR NIVELES
+                    ExtendedFloatingActionButton(
+                        onClick = { mostrarDialogoNivel = true },
+                        modifier = Modifier.onGloballyPositioned { coordinates ->
+                            fabOffset = coordinates.positionInRoot()
+                            fabSize = coordinates.size.toSize()
+                        },
+                        icon = { Icon(Icons.Default.Add, contentDescription = "Agregar Nivel") },
+                        text = { Text("Añadir Curso") },
+                        shape = MaterialTheme.shapes.large, // <--- Botón más redondeado
+                        containerColor = MaterialTheme.colorScheme.secondary,
+                        contentColor = MaterialTheme.colorScheme.onSecondary
+                    )
+                }
+            ) { padding ->
+                Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "Hola, Profe 👋",
+                                fontSize = 24.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                "Elige un curso para crear y gestionar las notas.",
+                                fontSize = 14.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            start = 16.dp,
+                            end = 16.dp,
+                            top = 8.dp,
+                            bottom = 120.dp
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(12.dp) // Separación entre tarjetas
+                    ) {
+                        items(listaNiveles) { nivel ->
+                            Card(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .combinedClickable(
+                                        onClick = {
+                                            nivelActual = nivel // Acción principal
+                                        },
+                                        onLongClick = {
+                                            nivelAEditar = nivel // Acción secundaria (Editar)
+                                        }
+                                    ),
+                                shape = RoundedCornerShape(20.dp), // Bordes muy redondeados
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(16.dp).fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Box(contentAlignment = Alignment.Center) {
+                                    // Ícono con fondo de color
+                                    Surface(
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(48.dp)
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                painter = painterResource(id = R.drawable.libro_de_lectura_by_magnific_in_flaticon_com),
+                                                contentDescription = null,
+                                                modifier = Modifier.size(28.dp),
+                                                tint = MaterialTheme.colorScheme.surface
+                                            )
+                                        }
+                                    }
+                                    Spacer(modifier = Modifier.width(16.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = nivel.nombre,
+                                            fontSize = 18.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        TextoAnimadoAyuda()
+                                    }
+                                    IconButton(onClick = { nivelAEliminar = nivel }) {
                                         Icon(
-                                            painter = painterResource(id = R.drawable.libro_de_lectura_by_magnific_in_flaticon_com),
-                                            contentDescription = null,
-                                            modifier = Modifier.size(28.dp),
-                                            tint = MaterialTheme.colorScheme.surface
+                                            Icons.Default.Clear,
+                                            contentDescription = "Eliminar",
+                                            tint = MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
                                         )
                                     }
-                                }
-                                Spacer(modifier = Modifier.width(16.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(text = nivel.nombre, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                                    TextoAnimadoAyuda()
-                                }
-                                IconButton(onClick = { nivelAEliminar = nivel }) {
-                                    Icon(Icons.Default.Clear, contentDescription = "Eliminar", tint = MaterialTheme.colorScheme.error.copy(alpha = 0.7f))
                                 }
                             }
                         }
                     }
                 }
             }
+        } else {
+            PantallaEvaluacionesPorNivel(
+                nivel = nivelActual!!,
+                onVolver = { nivelActual = null }
+            )
         }
-    } else {
-        PantallaEvaluacionesPorNivel(
-            nivel = nivelActual!!,
-            onVolver = { nivelActual = null }
-        )
+        if (mostrarTutorial) {
+            val (offset, size) = when (pasoActualTutorial) {
+                1 -> fabOffset to fabSize
+                2 -> ajustesOffset to ajustesSize
+                else -> Offset.Zero to Size.Zero
+            }
+            TutorialOverlay(
+                pasoActual = pasoActualTutorial,
+                targetOffset = offset,
+                targetSize = size,
+                onFinish = {
+                    if (pasoActualTutorial < 2) pasoActualTutorial++ else {
+                        mostrarTutorial = false
+                        ThemeManager.setTutorialViewed(context)
+                    }
+                },
+                onAtras = {
+                    if (pasoActualTutorial > 0) pasoActualTutorial--
+                }
+            )
+        }
     }
 
     // --- DIÁLOGOS GLOBALES DE LA PANTALLA PRINCIPAL ---
     if (mostrarMenuAjustes) {
         PantallaAjustes(
             onDismiss = { mostrarMenuAjustes = false },
+            onReiniciarTutorial = {
+                mostrarMenuAjustes = false
+                pasoActualTutorial = 0
+                ThemeManager.setTutorialViewed(context, false)
+                mostrarTutorial = true
+            },
             isDarkMode = isDarkMode,
             onToggleTheme = onToggleTheme,
             fontScale = fontScale,
@@ -255,15 +333,6 @@ fun PantallaPrincipal(modifier: Modifier = Modifier, configViewModel: Configurac
             }
         )
     }
-    /*
-    if (mostrarTutorial) {
-        TutorialOverlay {
-            mostrarTutorial = false
-            ThemeManager.setTutorialViewed(context)
-        }
-    }
-
-    */
 
     //dialogo de edición de nivel
     if (nivelAEditar != null) {

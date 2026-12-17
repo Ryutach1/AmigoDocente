@@ -20,7 +20,7 @@ public class GeneradorTablaServiceTest {
 
         Evaluacion eval = new Evaluacion();
         eval.setId(1);
-        eval.setPuntajeMaximo(60.0);
+        eval.setPuntajeMaximo(45);
 
         // 2. Ejecutamos el servicio
         TablaNotas tabla = GeneradorTablaService.generar(eval, config);

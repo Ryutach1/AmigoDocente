@@ -1,5 +1,6 @@
 package cl.ryodantech.amigodocente
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -81,7 +82,7 @@ fun PantallaBienvenida(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "¡Bienvenido a Amigo Docente!",
+                text = "¡Bienvenido a AmigoDocente!",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
@@ -165,6 +166,7 @@ fun DialogoNuevaEvaluacion(
     // Si estamos editando, precargamos los valores. Si no, vacíos.
     var nombre by remember { mutableStateOf(evaluacionAEditar?.nombre ?: "") }
     var puntaje by remember { mutableStateOf(evaluacionAEditar?.puntajeMaximo?.toString() ?: "") }
+    val context = LocalContext.current
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -199,6 +201,14 @@ fun DialogoNuevaEvaluacion(
                     val p = puntaje.toIntOrNull() ?: 0
                     if (nombre.isNotBlank() && p > 0) {
                         onGuardar(nombre, p)
+                        val mensaje = if (evaluacionAEditar == null) {
+                            "Evaluación creada correctamente"
+                        } else {
+                            "Evaluación editada correctamente"
+                        }
+                        Toast.makeText(context, mensaje, Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(context, "Ingresa un nombre y un puntaje mayor a 0", Toast.LENGTH_SHORT).show()
                     }
                 }
             ) { Text(if (evaluacionAEditar == null) "Guardar" else "Actualizar") }
@@ -407,6 +417,7 @@ fun DialogoNuevoNivel(
     onGuardar: (String) -> Unit
 ) {
     var nombre by remember { mutableStateOf("") }
+    val context = LocalContext.current
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -423,6 +434,9 @@ fun DialogoNuevoNivel(
             TextButton(onClick = {
                 if (nombre.isNotBlank()) {
                     onGuardar(nombre)
+                    Toast.makeText(context, "Curso añadido correctamente", Toast.LENGTH_SHORT).show() // <-- AÑADIR
+                } else {
+                    Toast.makeText(context, "El nombre no puede estar vacío", Toast.LENGTH_SHORT).show()
                 }
             }) { Text("Agregar") }
         },
@@ -439,6 +453,7 @@ fun DialogoEditarNivel(
     onGuardar: (String) -> Unit
 ) {
     var nombre by remember { mutableStateOf(nivelActual.nombre) }
+    val context = LocalContext.current
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -455,6 +470,7 @@ fun DialogoEditarNivel(
             TextButton(onClick = {
                 if (nombre.isNotBlank() && nombre != nivelActual.nombre) {
                     onGuardar(nombre)
+                    Toast.makeText(context, "Nivel académico editado exitosamente", Toast.LENGTH_SHORT).show()
                 }
             }) { Text("Guardar") }
         },
