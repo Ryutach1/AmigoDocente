@@ -48,26 +48,41 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
         setContent {
+
+            val configViewModel: ConfiguracionViewModel = viewModel()
+            val isLoading by configViewModel.isLoading.collectAsState()
 
             var isDarkMode by remember { mutableStateOf(ThemeManager.isDarkMode(this)) }
             var fontScale by remember { mutableStateOf(ThemeManager.getFontScale(this)) }
+            var mostrarSplash by remember { mutableStateOf(true) }
 
-            AmigoDocenteTheme(darkTheme = isDarkMode, fontScale = fontScale) {
-                    // Le pasamos la variable y la función para cambiarla a la pantalla
-                    PantallaPrincipal(
-                        modifier = Modifier.fillMaxSize(),
-                        isDarkMode = isDarkMode,
-                        onToggleTheme = {
-                            isDarkMode = !isDarkMode
-                            ThemeManager.setDarkMode(this, isDarkMode) // Guardamos el cambio
-                        },
-                        fontScale = fontScale, // <-- Pásalo
-                        onFontScaleChange = {
-                            fontScale = it
-                            ThemeManager.setFontScale(this, it)
-                        }
+
+            Crossfade(targetState = mostrarSplash, label = "splash_transition") { splash ->
+                if (splash) {
+                    SplashScreenInterno(
+                        isLoading = isLoading,
+                        onTerminado = { mostrarSplash = false }
                     )
+                } else {
+                    AmigoDocenteTheme(darkTheme = isDarkMode, fontScale = fontScale) {
+                        PantallaPrincipal(
+                            modifier = Modifier.fillMaxSize(),
+                            configViewModel = configViewModel, // <-- pásalo para no crear otro
+                            isDarkMode = isDarkMode,
+                            onToggleTheme = {
+                                isDarkMode = !isDarkMode
+                                ThemeManager.setDarkMode(this, isDarkMode)
+                            },
+                            fontScale = fontScale,
+                            onFontScaleChange = {
+                                fontScale = it
+                                ThemeManager.setFontScale(this, it)
+                            }
+                        )
+                    }
+                }
             }
         }
     }
