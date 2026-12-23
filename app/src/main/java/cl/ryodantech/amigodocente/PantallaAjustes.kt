@@ -24,8 +24,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.ryodantech.amigodocente.database.ConfiguracionEntity
-import cl.ryodantech.amigodocente.repositories.ConfiguracionRepository
+import cl.ryodantech.amigodocente.viewmodels.ConfiguracionViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -169,15 +171,30 @@ fun PantallaAjustes(
 @Composable
 fun ContenidoUTP(
     modifier: Modifier = Modifier,
+    configViewModel: ConfiguracionViewModel = viewModel(),
     onGuardado: () -> Unit
 ) {
-    val context = LocalContext.current
-    val configRepo = ConfiguracionRepository(context)
-    val configActual = configRepo.obtenerConfiguracion()
+    val configState by configViewModel.configuracion.collectAsState()
 
-    var exigenciaStr by remember { mutableStateOf((configActual.exigencia * 100).toInt().toString()) }
-    var decimalesStr by remember { mutableStateOf(configActual.decimales.toString()) }
-    var notaMinimaStr by remember { mutableStateOf(configActual.notaMinima.toString()) }
+    LaunchedEffect(Unit) {
+        configViewModel.cargarConfiguracion()
+    }
+
+    if (configState == null) {
+        Box(
+            modifier = modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+        return
+    }
+
+    val configActual = configState!!
+
+    var exigenciaStr by remember(configActual) { mutableStateOf((configActual.exigencia * 100).toInt().toString()) }
+    var decimalesStr by remember(configActual) { mutableStateOf(configActual.decimales.toString()) }
+    var notaMinimaStr by remember(configActual) { mutableStateOf(configActual.notaMinima.toString()) }
 
     // --- LÓGICA DE VALIDACIÓN ---
     val exigenciaDouble = exigenciaStr.toDoubleOrNull()
@@ -268,7 +285,7 @@ fun ContenidoUTP(
                     this.modoRedondeo = configActual.modoRedondeo
                 }
 
-                configRepo.guardarConfiguracion(configModificada)
+                configViewModel.guardarConfiguracion(configModificada)
                 onGuardado()
             },
             enabled = !hayErrores, // <-- BLOQUEA EL BOTÓN SI HAY ERRORES

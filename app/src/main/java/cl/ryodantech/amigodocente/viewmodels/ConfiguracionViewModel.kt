@@ -28,8 +28,14 @@ class ConfiguracionViewModel(application: Application) : AndroidViewModel(applic
     val isLoading: StateFlow<Boolean> = _isLoading
 
     init {
-        repo.inicializarDatosBase()
-        cargarNiveles()
+        viewModelScope.launch(Dispatchers.IO) {
+            repo.inicializarDatosBase()
+            val config = repo.obtenerConfiguracion()
+            _configuracion.value = config
+            val lista = repo.obtenerNiveles()
+            _niveles.value = lista
+            _isLoading.value = false
+        }
     }
 
     fun cargarNiveles() {
@@ -41,18 +47,36 @@ class ConfiguracionViewModel(application: Application) : AndroidViewModel(applic
         }
     }
 
-    fun agregarNivel(nombre: String) {
+    fun agregarNivel(nombre: String, onCallback: (exito: Boolean, mensaje: String?) -> Unit = { _, _ -> }) {
         viewModelScope.launch {
-            withContext(Dispatchers.IO) { repo.agregarNivel(nombre) }
-            cargarNiveles()
+            val trimNombre = nombre.trim()
+            val existe = withContext(Dispatchers.IO) { repo.buscarNivelPorNombre(trimNombre) != null }
+            if (existe) {
+                onCallback(false, "El curso '$trimNombre' ya existe")
+            } else {
+                withContext(Dispatchers.IO) { repo.agregarNivel(trimNombre) }
+                cargarNiveles()
+                onCallback(true, "Curso '$trimNombre' añadido correctamente")
+            }
         }
     }
 
-    fun editarNivel(nivel: NivelEntity, nuevoNombre: String) {
+    fun editarNivel(nivel: NivelEntity, nuevoNombre: String, onCallback: (exito: Boolean, mensaje: String?) -> Unit = { _, _ -> }) {
         viewModelScope.launch {
-            nivel.nombre = nuevoNombre // Como es Java, usa: nivel.setNombre(nuevoNombre)
-            withContext(Dispatchers.IO) { repo.actualizarNivel(nivel) }
-            cargarNiveles()
+            val trimNombre = nuevoNombre.trim()
+            if (trimNombre.equals(nivel.nombre, ignoreCase = true)) {
+                onCallback(false, "El nombre no ha cambiado")
+                return@launch
+            }
+            val existe = withContext(Dispatchers.IO) { repo.buscarNivelPorNombre(trimNombre) != null }
+            if (existe) {
+                onCallback(false, "Ya existe un curso con el nombre '$trimNombre'")
+            } else {
+                nivel.nombre = trimNombre
+                withContext(Dispatchers.IO) { repo.actualizarNivel(nivel) }
+                cargarNiveles()
+                onCallback(true, "Nivel académico editado exitosamente")
+            }
         }
     }
 

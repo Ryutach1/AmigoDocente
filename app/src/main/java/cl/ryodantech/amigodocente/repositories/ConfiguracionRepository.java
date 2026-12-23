@@ -25,7 +25,6 @@ public class ConfiguracionRepository {
      * Se llama al iniciar la app. Verifica que exista la configuración base
      */
     public void inicializarDatosBase() {
-        // 1. ¿Hay configuración UTP?
         if (configuracionDao.obtenerConfiguracion() == null) {
             ConfiguracionEntity configDefault = new ConfiguracionEntity();
             configDefault.notaMinima = 1.0;
@@ -36,18 +35,6 @@ public class ConfiguracionRepository {
             configDefault.modoRedondeo = "NORMAL";
             configuracionDao.insertar(configDefault);
         }
-
-        // 2. ¿Hay niveles escolares? SECCIÓN COMENTADA PARA PERSONALIZACIÓN INICIAL EN MAINACTIVITY
-        /*if (nivelDao.obtenerTodos().isEmpty()) {
-            String[] nivelesBase = {
-                    "1° Básico", "2° Básico", "3°Básico", "4° Básico", "5° Básico", "6° Básico", "7° Básico", "8° Básico", "1° Medio", "2° Medio", "3° Medio", "4° Medio"
-            };
-            for (String nombre : nivelesBase) {
-                NivelEntity nivel = new NivelEntity();
-                nivel.nombre = nombre;
-                nivelDao.insertar(nivel);
-            }
-        }*/
     }
 
     // Métodos para que la interfaz consulte los datos
@@ -61,6 +48,10 @@ public class ConfiguracionRepository {
 
     public List<NivelEntity> obtenerNiveles() {
         return nivelDao.obtenerTodos();
+    }
+
+    public NivelEntity buscarNivelPorNombre(String nombre) {
+        return nivelDao.buscarPorNombre(nombre);
     }
 
     public void agregarNivel(String nombre) {

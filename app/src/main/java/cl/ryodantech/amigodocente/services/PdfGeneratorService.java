@@ -152,30 +152,4 @@ public class PdfGeneratorService {
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         context.startActivity(Intent.createChooser(intent, "Compartir Tabla de Notas"));
     }
- //linea de codigo del pie de pagina = canvas.drawText("AmigoDocente", pageWidth / 2 + 120, pageHeight - 20, paint);
-
-    /* Metodo para la marca de agua
-    private static void dibujarMarcaDeAgua(Canvas canvas, int pageWidth, int pageHeight) {
-        Paint watermarkPaint = new Paint();
-        watermarkPaint.setColor(Color.argb(30, 0, 0, 0)); // Negro con 12% de opacidad (Gris muy claro)
-        watermarkPaint.setTextSize(80); // Letra gigante
-        watermarkPaint.setFakeBoldText(true);
-        watermarkPaint.setAntiAlias(true);
-
-        // Guardamos el estado del canvas antes de rotar
-        canvas.save();
-
-        // Movemos el origen al centro de la hoja y rotamos 45 grados
-        canvas.rotate(-45, pageWidth / 2f, pageHeight / 2f);
-
-        // Calculamos el ancho del texto para centrarlo
-        String texto = "AmigoDocente";
-        float textWidth = watermarkPaint.measureText(texto);
-
-        // Dibujamos en el centro
-        canvas.drawText(texto, (pageWidth / 2f) - (textWidth / 2f), (pageHeight / 2f) + 30, watermarkPaint);
-
-        // Restauramos el canvas para que la tabla no quede rotada
-        canvas.restore();
-    }*/
 }
