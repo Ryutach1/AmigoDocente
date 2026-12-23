@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.activity.compose.BackHandler
 import cl.ryodantech.amigodocente.database.ConfiguracionEntity
 import cl.ryodantech.amigodocente.viewmodels.ConfiguracionViewModel
 
@@ -41,6 +42,14 @@ fun PantallaAjustes(
 ) {
     // ESTADO INTERNO: Controla si estamos en el menú principal o en la vista UTP
     var mostrarUTP by remember { mutableStateOf(false) }
+
+    BackHandler {
+        if (mostrarUTP) {
+            mostrarUTP = false
+        } else {
+            onDismiss()
+        }
+    }
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
